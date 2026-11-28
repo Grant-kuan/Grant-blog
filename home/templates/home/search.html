@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}搜索{% if q %}：{{ q }}{% endif %} · 匡·博客{% endblock %}
+
+{% block content %}
+<div class="container layout">
+  {% include 'home/_sidebar_left.html' %}
+
+  <div class="content-col">
+    <section class="page-banner page-banner--search">
+      <span class="eyebrow">SEARCH</span>
+      <h1>搜索结果</h1>
+      <form class="search-page-form" action="{% url 'home:search' %}" method="get" role="search">
+        <input type="search" name="q" value="{{ q }}" placeholder="输入关键词，如 摄影、文化、城市" aria-label="搜索关键词">
+        <button class="btn btn-primary" type="submit">搜索</button>
+      </form>
+      {% if q %}
+        <div class="banner-meta">关键词「{{ q }}」，共找到 {{ total }} 篇</div>
+      {% endif %}
+    </section>
+
+    <section class="section">
+      <div class="list-rows">
+        {% for article in page_obj %}
+          <article class="post-row">
+            <a class="row-media" href="{{ article.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+              <img src="{{ article.cover_url }}" alt="{{ article.title }}" loading="lazy">
+            </a>
+            <div class="row-body">
+              <div class="row-top">
+                <a class="chip chip--{{ article.category.slug }}" href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a>
+                <span class="row-date">{{ article.created_at|date:"Y-m-d" }}</span>
+              </div>
+              <h2 class="row-title"><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h2>
+              <p class="row-summary">{{ article.summary }}</p>
+              <div class="meta meta--card">
+                <span>{{ article.read_minutes }} 分钟读完</span>
+                <span>{{ article.views }} 次阅读</span>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">
+            {% if q %}
+              <h3>没有找到「{{ q }}」</h3>
+              <p>换个词试试，或者从左侧栏目进去翻。</p>
+            {% else %}
+              <h3>输入关键词开始搜索</h3>
+              <p>标题、摘要、正文和标签都会被检索。</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+
+      {% include 'home/_pagination.html' %}
+    </section>
+  </div>
+
+  {% include 'home/_sidebar_right.html' %}
+</div>
+{% endblock %}

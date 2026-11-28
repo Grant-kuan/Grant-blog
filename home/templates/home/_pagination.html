@@ -1,0 +1,23 @@
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="分页">
+  {% if page_obj.has_previous %}
+    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">上一页</a>
+  {% else %}
+    <span class="page-link is-disabled">上一页</span>
+  {% endif %}
+
+  {% for num in page_obj.paginator.page_range %}
+    {% if num == page_obj.number %}
+      <span class="page-link is-current" aria-current="page">{{ num }}</span>
+    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+      <a class="page-link" href="?page={{ num }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+
+  {% if page_obj.has_next %}
+    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">下一页</a>
+  {% else %}
+    <span class="page-link is-disabled">下一页</span>
+  {% endif %}
+</nav>
+{% endif %}

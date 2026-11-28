@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}简介 · 匡·博客{% endblock %}
+{% block description %}关于这个博客和写字的人。{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+  <div class="container about-hero__inner">
+    <div class="about-hero__text">
+      <span class="eyebrow">ABOUT</span>
+      <h1>你好，我是匡。</h1>
+      <p class="about-lead">
+        一个把「写点东西」当成日常练习的人。白天处理信息和琐事，晚上把这些整理成能读的句子。
+        这个博客分成几块：<strong>图片</strong>放随手拍下的光，<strong>新闻</strong>记正在发生的事，
+        <strong>文化</strong>聊聊书、电影和旧物，剩下的都归到随笔里。
+      </p>
+      <div class="about-actions">
+        <a class="btn btn-primary" href="{% url 'home:index' %}">去看看文章</a>
+        <a class="btn btn-ghost" href="{% url 'home:gallery' %}">翻翻图库</a>
+      </div>
+    </div>
+    <div class="about-hero__card">
+      <div class="about-avatar" aria-hidden="true">匡</div>
+      <dl class="about-facts">
+        <div><dt>身份</dt><dd>写作者 / 记录者</dd></div>
+        <div><dt>常驻</dt><dd>杭州</dd></div>
+        <div><dt>偏爱</dt><dd>街头摄影、非虚构、旧书店</dd></div>
+        <div><dt>更新节奏</dt><dd>每周 1–2 篇</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <section class="about-stats">
+    <div class="about-stat"><strong>{{ stats.articles }}</strong><span>篇文章</span></div>
+    <div class="about-stat"><strong>{{ stats.photos }}</strong><span>张照片</span></div>
+    <div class="about-stat"><strong>{{ stats.categories }}</strong><span>个栏目</span></div>
+    <div class="about-stat"><strong>{{ stats.views }}</strong><span>次阅读</span></div>
+  </section>
+
+  <section class="about-section">
+    <h2>这个博客想做什么</h2>
+    <div class="about-cards">
+      <article class="about-card">
+        <span class="about-card__num">01</span>
+        <h3>把事说清楚</h3>
+        <p>新闻不追热度，先把时间、地点、人物、因果写明白，再谈观点。</p>
+      </article>
+      <article class="about-card">
+        <span class="about-card__num">02</span>
+        <h3>把光留下来</h3>
+        <p>照片是备忘录。一个下午的光线、一条街的语气，比形容词可靠。</p>
+      </article>
+      <article class="about-card">
+        <span class="about-card__num">03</span>
+        <h3>把话写慢一点</h3>
+        <p>不为了更新而更新。写不动的时候就去看书，回来再写。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <h2>时间线</h2>
+    <ul class="timeline">
+      <li>
+        <span class="timeline-year">2024</span>
+        <div>
+          <h3>开始拍照</h3>
+          <p>从一台二手相机开始，习惯在通勤路上多绕一个路口。</p>
+        </div>
+      </li>
+      <li>
+        <span class="timeline-year">2025</span>
+        <div>
+          <h3>开始写非虚构</h3>
+          <p>给本地小刊物写街头观察，学会了先采访再动笔。</p>
+        </div>
+      </li>
+      <li>
+        <span class="timeline-year">2026</span>
+        <div>
+          <h3>搭了这个博客</h3>
+          <p>用 Django 从零写完，页面不复杂，但每一块都能自己改。</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="about-cta">
+    <div>
+      <h2>有想聊的？</h2>
+      <p>选题、照片、或者只是想打个招呼，都欢迎。</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'home:register' %}">注册后留言</a>
+  </section>
+</div>
+{% endblock %}

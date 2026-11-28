@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category_obj.name }} · 匡·博客{% endblock %}
+{% block description %}{{ category_obj.intro|default:category_obj.name }}{% endblock %}
+
+{% block content %}
+<div class="container layout">
+  {% include 'home/_sidebar_left.html' %}
+
+  <div class="content-col">
+    <section class="page-banner page-banner--{{ category_obj.slug }}">
+      <span class="eyebrow">CATEGORY</span>
+      <h1>{{ category_obj.name }}</h1>
+      <p>{{ category_obj.intro|default:"这个栏目正在慢慢写。" }}</p>
+      <div class="banner-meta">共 {{ total }} 篇文章</div>
+    </section>
+
+    <section class="section">
+      <div class="list-rows">
+        {% for article in page_obj %}
+          <article class="post-row">
+            <a class="row-media" href="{{ article.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+              <img src="{{ article.cover_url }}" alt="{{ article.title }}" loading="lazy">
+            </a>
+            <div class="row-body">
+              <div class="row-top">
+                <a class="chip chip--{{ article.category.slug }}" href="{{ article.category.get_absolute_url }}">
+                  {{ article.category.name }}
+                </a>
+                <span class="row-date">{{ article.created_at|date:"Y-m-d" }}</span>
+              </div>
+              <h2 class="row-title">
+                <a href="{{ article.get_absolute_url }}">{{ article.title }}</a>
+              </h2>
+              <p class="row-summary">{{ article.summary }}</p>
+              <div class="meta meta--card">
+                <span>{{ article.read_minutes }} 分钟读完</span>
+                <span>{{ article.views }} 次阅读</span>
+                {% if article.tag_list %}
+                  <span>{{ article.tag_list|join:" · " }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">
+            <h3>这个栏目还没有内容</h3>
+            <p>去后台「文章」里新增一篇，把「所属栏目」设为「{{ category_obj.name }}」。</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% include 'home/_pagination.html' %}
+    </section>
+  </div>
+
+  {% include 'home/_sidebar_right.html' %}
+</div>
+{% endblock %}

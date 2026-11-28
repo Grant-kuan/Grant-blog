@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}登录 · 匡·博客{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <section class="auth-card">
+    <header class="auth-head">
+      <span class="auth-badge">SIGN IN</span>
+      <h1>欢迎回来</h1>
+      <p>登录后可以管理自己的文章、保存阅读偏好。</p>
+    </header>
+
+    {% if form.non_field_errors %}
+      <div class="form-alert" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <form class="auth-form" method="post" action="{% url 'home:login' %}" id="loginForm" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        <p class="field-hint">支持用用户名或已绑定的邮箱登录</p>
+        {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field">
+        <div class="field-label-row">
+          <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          <a class="label-link" href="{% url 'home:password_reset' %}">忘记密码？</a>
+        </div>
+        <div class="field-wrap">
+          {{ form.password }}
+          <button class="field-toggle" type="button" data-toggle-password data-target="{{ form.password.id_for_label }}">显示</button>
+        </div>
+        {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field field--captcha">
+        <label for="{{ form.captcha.id_for_label }}">{{ form.captcha.label }}</label>
+        <div class="captcha-row">
+          {{ form.captcha }}
+          <button class="captcha-media" type="button" data-captcha-refresh
+                  aria-label="看不清？换一张验证码" title="看不清？换一张">
+            <img id="captchaImg" src="{% url 'home:captcha' %}?t={% now 'U' %}"
+                 data-refresh-url="{% url 'home:captcha' %}?refresh=1"
+                 alt="数字验证码" width="124" height="46">
+          </button>
+          <button class="captcha-refresh" type="button" data-captcha-refresh>换一张</button>
+        </div>
+        <p class="field-hint">请输入 4 位数字，看不清可点图片或「换一张」</p>
+        {% for error in form.captcha.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field-row">
+        <label class="check-label">
+          {{ form.remember }}
+          <span>{{ form.remember.label }}</span>
+        </label>
+        <a class="link-muted" href="{% url 'home:register' %}">没有账号？去注册 →</a>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit" data-submit-text="正在登录…">登录</button>
+    </form>
+
+    <footer class="auth-foot">
+      第一次来？<a href="{% url 'home:register' %}">创建账号</a>
+    </footer>
+  </section>
+
+  <aside class="auth-aside" aria-hidden="true">
+    <span class="eyebrow">KUANG BLOG</span>
+    <h2>慢一点<br>把话说清楚</h2>
+    <p>影像、新闻、文化，和一点不那么着急的日常。</p>
+    <ul class="auth-points">
+      <li>文章与图库，一个账号通用</li>
+      <li>登录需输入 4 位数字验证码，防机器批量尝试</li>
+      <li>忘记密码可用注册邮箱收验证码重置</li>
+      <li>勾选「记住我」可保持 7 天</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

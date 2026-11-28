@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ article.title }} · 匡·博客{% endblock %}
+{% block description %}{{ article.summary }}{% endblock %}
+
+{% block content %}
+<div class="container layout layout--detail">
+  {% include 'home/_sidebar_left.html' %}
+
+  <div class="content-col">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="{% url 'home:index' %}">首页</a>
+      <span>/</span>
+      <a href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a>
+      <span>/</span>
+      <span class="breadcrumb-current">{{ article.title }}</span>
+    </nav>
+
+    <article class="article">
+      <header class="article-head">
+        <a class="chip chip--{{ article.category.slug }}" href="{{ article.category.get_absolute_url }}">
+          {{ article.category.name }}
+        </a>
+        <h1 class="article-title">{{ article.title }}</h1>
+        <p class="article-dek">{{ article.summary }}</p>
+        <div class="meta article-meta">
+          <span>作者：{{ article.author.username|default:"匡" }}</span>
+          <span>{{ article.created_at|date:"Y 年 n 月 j 日" }}</span>
+          <span>{{ article.read_minutes }} 分钟读完</span>
+          <span>{{ article.views }} 次阅读</span>
+        </div>
+      </header>
+
+      {% if article.cover_url %}
+        <figure class="article-cover">
+          <img src="{{ article.cover_url }}" alt="{{ article.title }}">
+        </figure>
+      {% endif %}
+
+      <div class="article-body">{{ article.content|linebreaks }}</div>
+
+      <footer class="article-foot">
+        {% if article.tag_list %}
+          <div class="article-tags">
+            <span>标签</span>
+            {% for tag in article.tag_list %}
+              <a class="tag" href="{% url 'home:search' %}?q={{ tag|urlencode }}">{{ tag }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <div class="article-actions">
+          <a class="btn btn-ghost" href="{{ article.category.get_absolute_url }}">返回「{{ article.category.name }}」</a>
+          <button class="btn btn-primary" type="button" data-copy-link>复制本文链接</button>
+        </div>
+      </footer>
+    </article>
+
+    <section class="author-card">
+      <div class="author-avatar" aria-hidden="true">匡</div>
+      <div>
+        <h3>匡</h3>
+        <p>写字的人。拍一点照片，记一点新闻，读一点文化。目前在这个博客上练习把话说清楚。</p>
+      </div>
+    </section>
+
+    {% if related %}
+      <section class="section related">
+        <header class="section-head">
+          <div class="section-title">
+            <span class="eyebrow">RELATED</span>
+            <h2>同类文章</h2>
+          </div>
+        </header>
+        <div class="post-grid">
+          {% for item in related %}
+            <article class="post-card">
+              <a class="post-media" href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+                <img src="{{ item.cover_url }}" alt="{{ item.title }}" loading="lazy">
+              </a>
+              <div class="post-body">
+                <a class="chip chip--{{ item.category.slug }}" href="{{ item.category.get_absolute_url }}">{{ item.category.name }}</a>
+                <h3 class="post-title"><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+                <p class="post-summary">{{ item.summary }}</p>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container">
+  <div class="copy-toast" id="copyToast" role="status" hidden>链接已复制</div>
+</div>
+{% endblock %}

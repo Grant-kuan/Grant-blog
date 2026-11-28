@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}图片 · 匡·博客{% endblock %}
+{% block description %}图库：日常的光线、街角和天气。{% endblock %}
+
+{% block content %}
+<div class="container layout">
+  {% include 'home/_sidebar_left.html' %}
+
+  <div class="content-col">
+    <section class="page-banner page-banner--gallery">
+      <span class="eyebrow">GALLERY</span>
+      <h1>图片</h1>
+      <p>一些走过的街、遇到的光、碰巧按下快门的瞬间。点开可以看大图。</p>
+      <div class="banner-meta">共 {{ total }} 张照片</div>
+    </section>
+
+    <section class="section">
+      <div class="gallery-grid">
+        {% for photo in photos %}
+          <figure class="photo" data-src="{{ photo.image_url }}" data-caption="{{ photo.title }}">
+            <img src="{{ photo.image_url }}" alt="{{ photo.title }}" loading="lazy">
+            <figcaption>
+              <strong>{{ photo.title }}</strong>
+              {% if photo.description %}<span>{{ photo.description }}</span>{% endif %}
+            </figcaption>
+          </figure>
+        {% empty %}
+          <div class="empty-state">
+            <h3>图库还是空的</h3>
+{#            <p>运行 <code>python manage.py seed_demo</code> 载入示例照片。</p>#}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  {% include 'home/_sidebar_right.html' %}
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lightbox-close" type="button" aria-label="关闭大图">×</button>
+  <figure class="lightbox-figure">
+    <img id="lightboxImg" alt="">
+    <figcaption id="lightboxCaption"></figcaption>
+  </figure>
+</div>
+{% endblock %}

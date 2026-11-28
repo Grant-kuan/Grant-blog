@@ -1,0 +1,41 @@
+{% load static %}
+<aside class="sidebar sidebar--right" aria-label="右侧栏">
+  <section class="widget widget--hot">
+    <h2 class="widget-title">热门阅读</h2>
+    <ol class="hot-list">
+      {% for a in hot_articles %}
+        <li>
+          <a href="{{ a.get_absolute_url }}">
+            <span class="hot-index">{{ forloop.counter|stringformat:"02d" }}</span>
+            <span class="hot-text">
+              <strong>{{ a.title }}</strong>
+              <small>{{ a.views }} 次阅读 · {{ a.category.name }}</small>
+            </span>
+          </a>
+        </li>
+      {% empty %}
+        <li class="widget-empty">暂无文章。</li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="widget widget--stats">
+    <h2 class="widget-title">站点数据</h2>
+    <div class="stats-grid">
+      <div><strong>{{ stats.articles }}</strong><span>篇文章</span></div>
+      <div><strong>{{ stats.photos }}</strong><span>张照片</span></div>
+      <div><strong>{{ stats.categories }}</strong><span>个栏目</span></div>
+      <div><strong>{{ stats.views }}</strong><span>次阅读</span></div>
+    </div>
+  </section>
+
+  <section class="widget widget--subscribe">
+    <h2 class="widget-title">订阅更新</h2>
+    <p>每周一封邮件，整理本周的文章与影像。</p>
+    <form class="subscribe-form" data-subscribe>
+      <input type="email" name="email" placeholder="你的邮箱" required aria-label="邮箱">
+      <button class="btn btn-primary" type="submit">订阅</button>
+    </form>
+    <p class="subscribe-hint" data-subscribe-hint></p>
+  </section>
+</aside>

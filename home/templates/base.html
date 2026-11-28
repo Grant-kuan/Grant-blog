@@ -1,0 +1,140 @@
+{% load static %}<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}匡·博客{% endblock %}</title>
+  <meta name="description" content="{% block description %}记录影像、新闻与文化的个人博客，用文字和照片留住日常。{% endblock %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'home:index' %}">
+        <span class="brand-mark" aria-hidden="true">匡</span>
+        <span class="brand-text">
+          <strong>匡·博客</strong>
+          <small>KUANG BLOG</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button"
+              aria-expanded="false" aria-controls="navPanel" aria-label="展开菜单">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-panel" id="navPanel">
+        <nav class="main-nav" aria-label="主导航">
+          <a href="{% url 'home:index' %}" class="nav-link {% if nav == 'index' %}is-active{% endif %}">首页</a>
+          <a href="{% url 'home:gallery' %}" class="nav-link {% if nav == 'gallery' %}is-active{% endif %}">图片</a>
+          <a href="{% url 'home:about' %}" class="nav-link {% if nav == 'about' %}is-active{% endif %}">简介</a>
+          <a href="{% url 'home:news' %}" class="nav-link {% if nav == 'news' %}is-active{% endif %}">新闻</a>
+          <a href="{% url 'home:culture' %}" class="nav-link {% if nav == 'culture' %}is-active{% endif %}">文化</a>
+          {% if debug %}
+          <a href="http://127.0.0.1:8012/" class="nav-link">朱朱.博客</a>
+          {% endif %}
+        </nav>
+
+        <div class="header-tools">
+          <form class="header-search" action="{% url 'home:search' %}" method="get" role="search">
+            <input type="search" name="q" placeholder="搜索文章" aria-label="搜索文章"
+                   value="{{ request.GET.q|default:'' }}">
+            <button type="submit" aria-label="搜索">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+            </button>
+          </form>
+
+          {% if site_authed %}
+            <a class="btn btn-ghost" href="{% url 'home:profile' %}">{{ site_user.username }}</a>
+            <form class="logout-form" action="{% url 'home:logout' %}" method="post">
+              {% csrf_token %}
+              <button class="btn btn-primary" type="submit">退出</button>
+            </form>
+          {% else %}
+            <a class="btn btn-ghost" href="{% url 'home:login' %}">登录</a>
+            <a class="btn btn-primary" href="{% url 'home:register' %}">注册</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container">
+      <div class="alerts" role="status">
+        {% for message in messages %}
+          <div class="alert alert--{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <main id="main" class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col footer-brand">
+        <a class="brand brand--footer" href="{% url 'home:index' %}">
+          <span class="brand-mark" aria-hidden="true">匡</span>
+          <span class="brand-text"><strong>匡·博客</strong><small>KUANG BLOG</small></span>
+        </a>
+        <p>一个不太着急的个人博客：写新闻背后的细节，也写文化里的余味；用照片存档日常，用简介交代自己。</p>
+        <p class="footer-quote">“慢慢写，慢慢看。”</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>快速导航</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'home:index' %}">首页</a></li>
+          <li><a href="{% url 'home:gallery' %}">图片</a></li>
+          <li><a href="{% url 'home:about' %}">简介</a></li>
+          <li><a href="{% url 'home:news' %}">新闻</a></li>
+          <li><a href="{% url 'home:culture' %}">文化</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>热门标签</h3>
+        <div class="tag-cloud tag-cloud--footer">
+          {% for tag, count in popular_tags %}
+            <a class="tag" href="{% url 'home:search' %}?q={{ tag|urlencode }}">{{ tag }}</a>
+          {% empty %}
+            <a class="tag" href="{% url 'home:index' %}">等待第一篇</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="footer-col footer-col--subscribe">
+        <h3>订阅更新</h3>
+        <p>每周一封邮件，整理本周的文章与影像。</p>
+        <form class="subscribe-form" data-subscribe>
+          <input type="email" name="email" placeholder="your@email.com" required aria-label="邮箱">
+          <button class="btn btn-primary" type="submit">订阅</button>
+        </form>
+        <p class="subscribe-hint" data-subscribe-hint></p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>© {% now "Y" %} 匡·博客 · 用文字与影像记录日常</span>
+        <span>赣ICP备2024046162号-1</span>
+      </div>
+    </div>
+  </footer>
+
+  <button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

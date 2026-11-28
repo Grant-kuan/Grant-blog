@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}个人中心 · 匡·博客{% endblock %}
+
+{% block content %}
+<div class="container layout layout--detail">
+  {% include 'home/_sidebar_left.html' %}
+
+  <div class="content-col">
+    <section class="profile-card">
+      <div class="profile-avatar" aria-hidden="true">{{ user.username|slice:":1" }}</div>
+      <div class="profile-info">
+        <h1>{{ user.username }}</h1>
+        <p class="profile-meta">
+          <span>{{ user.email|default:"未填写邮箱" }}</span>
+          <span>加入于 {{ user.date_joined|date:"Y-m-d" }}</span>
+        </p>
+        <div class="profile-actions">
+          <a class="btn btn-ghost" href="{% url 'home:index' %}">回到首页</a>
+          <a class="btn btn-ghost" href="{% url 'home:password_change' %}">修改密码</a>
+          <form action="{% url 'home:logout' %}" method="post">
+            {% csrf_token %}
+            <button class="btn btn-primary" type="submit">退出登录</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <header class="section-head">
+        <div class="section-title">
+          <span class="eyebrow">MY POSTS</span>
+          <h2>我的文章</h2>
+        </div>
+      </header>
+
+      <div class="list-rows">
+        {% for article in my_articles %}
+          <article class="post-row post-row--plain">
+            <div class="row-body">
+              <div class="row-top">
+                <a class="chip chip--{{ article.category.slug }}" href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a>
+                <span class="row-date">{{ article.created_at|date:"Y-m-d" }}</span>
+              </div>
+              <h2 class="row-title"><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h2>
+              <div class="meta meta--card">
+                <span>{{ article.views }} 次阅读</span>
+                <span>{{ article.read_minutes }} 分钟</span>
+              </div>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">
+            <h3>你还没有写过文章</h3>
+            <p>到后台 <a href="/admin/">/admin/</a> 的文章管理里发布第一篇。</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

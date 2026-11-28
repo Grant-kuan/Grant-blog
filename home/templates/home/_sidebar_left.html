@@ -1,0 +1,36 @@
+{% load static %}
+<aside class="sidebar sidebar--left" aria-label="左侧栏">
+  <section class="widget widget--nav">
+    <h2 class="widget-title">栏目导航</h2>
+    <ul class="cat-list">
+      {% for c in categories %}
+        <li>
+          <a href="{{ c.get_absolute_url }}"
+             class="{% if category_obj and category_obj.slug == c.slug %}is-active{% endif %}">
+            <span>{{ c.name }}</span>
+            <em>{{ c.article_count }}</em>
+          </a>
+        </li>
+      {% empty %}
+        <li class="cat-list__empty">暂无栏目</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="widget">
+    <h2 class="widget-title">标签云</h2>
+    <div class="tag-cloud">
+      {% for tag, count in popular_tags %}
+        <a class="tag" href="{% url 'home:search' %}?q={{ tag|urlencode }}">{{ tag }}</a>
+      {% empty %}
+        <p class="widget-empty">还没有标签。</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="widget widget--note">
+    <h2 class="widget-title">写在前面</h2>
+    <p>这里收着一些不太着急的文字：新闻的边角、文化的余味、照片背后的天气。</p>
+    <a class="widget-link" href="{% url 'home:about' %}">认识博主 →</a>
+  </section>
+</aside>
