@@ -17,7 +17,10 @@ def _token_user(request):
 
 
 def site_user(request):
-    """返回前台登录用户；站点会话优先，其次 Token；只登录过 /admin/ 的会话返回 None。"""
+    """返回前台登录用户；标签页 API 只认 Token，其余请求兼容站点会话。"""
+    if request.headers.get("X-Auth-Scope") == "tab":
+        return _token_user(request)
+
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and request.session.get(SITE_LOGIN_KEY):
         return user

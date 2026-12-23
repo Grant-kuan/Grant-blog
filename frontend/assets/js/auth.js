@@ -8,24 +8,21 @@
     return (global.UI && global.UI.P && global.UI.P[name]) || ('/app/' + name + '.html');
   }
 
-  // 注册回跳来源：由 H5 / App 跳转统一 Web 注册页时携带 ?from=ledger|app，
-  // 注册成功后把后端 Token / 用户信息回写到账单端会话，再跳回对应页面。
+  // 注册回跳来源：记账本 Web 注册成功后返回登录页；App 注册仍回传会话并自动续登。
   function registerSource() {
     var from = '';
     try { from = new URLSearchParams(global.location.search).get('from') || ''; } catch (e) { from = ''; }
     return ['ledger', 'app'].indexOf(from) >= 0 ? from : '';
   }
 
-  // 账单端会话键（与记账本 src/utils/auth.js 保持一致）：会话 JSON + 按用户存 Token。
+  // 账单端会话仅保存在当前标签页。
   function persistLedgerSession(user, token) {
-    if (!user || !user.id) return;
-    try {
-      global.localStorage.setItem('grant_session_v2', JSON.stringify(user));
-      if (token) global.localStorage.setItem('grant_token_v2:' + user.id, token);
-    } catch (e) { /* 存储不可用不阻断注册流程 */ }
+    if (!user || !user.id || !token) throw new Error('注册响应缺少有效会话信息。');
+    global.sessionStorage.setItem('grant_session_v2', JSON.stringify(user));
+    global.sessionStorage.setItem('grant_token_v2:' + user.id, token);
   }
 
-  function ledgerReturnUrl(source, user, token) {
+  function ledgerReturnUrl(user, token) {
     var params = [
       'backendToken=' + encodeURIComponent(token || ''),
       'backendUserId=' + encodeURIComponent(user.id || ''),
@@ -39,13 +36,16 @@
 
   function afterRegisterSuccess(data) {
     var source = registerSource();
-    if (source && data && data.user && data.token) {
-      persistLedgerSession(data.user, data.token);
-      global.location.href = ledgerReturnUrl(source, data.user, data.token);
+    if (source === 'ledger') {
+      global.location.href = '/bill/#/pages/auth/auth';
       return;
     }
-    var target = data.redirect || page('index');
-    global.location.href = target;
+    if (source === 'app' && data && data.user && data.token) {
+      persistLedgerSession(data.user, data.token);
+      global.location.href = ledgerReturnUrl(data.user, data.token);
+      return;
+    }
+    global.location.href = page('login');
   }
 
   function fieldOf(input) { return input ? input.closest('.field') : null; }
@@ -127,7 +127,10 @@
         if (!input) return;
         var show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        btn.textContent = show ? '隐藏' : '显示';
+        btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+        btn.setAttribute('title', show ? '隐藏密码' : '显示密码');
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.classList.toggle('is-visible', show);
       });
     });
   }
@@ -154,15 +157,27 @@
     var img = document.getElementById('captchaImg');
     var input = document.getElementById('id_captcha');
     if (!img) return;
-    if (!img.getAttribute('src')) img.src = API.captchaUrl(kind);
+    var form = img.closest('form');
 
     function refresh() {
-      img.src = API.captchaUrl(kind, { refresh: true });
       if (input) {
         input.value = '';
         clearError(input);
       }
+      if (kind === 'login') {
+        API.get('/api/v1/auth/captcha/').then(function (data) {
+          if (!data.challengeId || !data.imageUrl) throw new Error('验证码响应无效。');
+          form.dataset.challengeId = data.challengeId;
+          img.src = API.base + '/api/v1' + data.imageUrl;
+        }).catch(function (error) {
+          showAlert(form, error.message || '验证码加载失败，请点击图片重试。');
+        });
+        return;
+      }
+      img.src = API.captchaUrl(kind, { refresh: true });
     }
+    if (kind === 'login' || !img.getAttribute('src')) refresh();
+
     Array.prototype.forEach.call(document.querySelectorAll('[data-captcha-refresh]'), function (btn) {
       btn.addEventListener('click', refresh);
     });
@@ -289,6 +304,9 @@
         if (input.type === 'checkbox') payload[input.name] = input.checked ? 'on' : '';
         else payload[input.name] = input.value;
       });
+      if (document.body.dataset.page === 'login') {
+        payload.challengeId = form.dataset.challengeId || '';
+      }
 
       var release = markSubmit(form, form.getAttribute('data-submit-text'));
       API.ensureCsrf().then(function () {
@@ -298,6 +316,9 @@
         if (document.body.dataset.page === 'register') {
           afterRegisterSuccess(data);
           return;
+        }
+        if (document.body.dataset.page === 'login') {
+          API.setTabSession(data.token, data.user);
         }
         var target = data.redirect || redirectFallback;
         if (target) {
@@ -331,7 +352,7 @@
       if (!/^\d{6}$/.test(value)) return '验证码为 6 位数字。';
       return '';
     });
-    submitAuth(form, '/api/auth/login/', page('index'));
+    submitAuth(form, '/api/v1/auth/login/', page('index'));
   }
 
   function bindRegister() {
@@ -340,8 +361,7 @@
     togglePassword();
     bindCaptcha('register');
     bindStrength(form.querySelector('#id_password1'), form.querySelector('[data-strength]'));
-    // 统一注册入口：提交到账单后端接口（返回 user + token），便于 H5 / App 跨端建会话；
-    // 站点会话在注册成功后由后端按同一账号签发。
+    // 统一注册入口：提交到账单后端接口，注册成功后回到博客登录页。
     var registerUrl = '/api/v1/auth/register/';
 
     bindLive(form.querySelector('#id_username'), function (value) {

@@ -1392,15 +1392,30 @@ code {
   position: absolute;
   right: 8px;
   top: 50%;
-  padding: 5px 10px;
-  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   color: var(--brand-dark);
-  background: var(--brand-light);
+  background: transparent;
   border: 0;
   border-radius: 8px;
   transform: translateY(-50%);
 }
-.field-toggle:hover { background: #d3e6df; }
+.field-toggle__icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.field-toggle__slash { display: none; }
+.field-toggle.is-visible .field-toggle__slash { display: inline; }
+.field-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* 数字验证码 */
 .captcha-row {

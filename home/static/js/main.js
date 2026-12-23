@@ -320,8 +320,11 @@
       if (!target) return;
       var showing = target.type === 'text';
       target.type = showing ? 'password' : 'text';
-      btn.textContent = showing ? '显示' : '隐藏';
-      btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      var visible = !showing;
+      btn.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
+      btn.setAttribute('title', visible ? '隐藏密码' : '显示密码');
+      btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+      btn.classList.toggle('is-visible', visible);
       target.focus();
     });
   });

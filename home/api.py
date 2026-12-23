@@ -361,6 +361,13 @@ def login_api(request):
 
 @require_POST
 def logout_api(request):
+    if request.headers.get('X-Auth-Scope') == 'tab':
+        authorization = request.headers.get('Authorization', '').split()
+        if len(authorization) == 2 and authorization[0].lower() in ('token', 'bearer'):
+            from backend_api.models import ApiToken
+            ApiToken.objects.filter(key=authorization[1]).delete()
+        return JsonResponse({'ok': True, 'authenticated': False, 'message': '你已安全退出。'})
+
     auth_logout(request)
     return JsonResponse({'ok': True, 'authenticated': False, 'message': '你已安全退出。'})
 

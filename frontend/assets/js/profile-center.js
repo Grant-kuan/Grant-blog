@@ -70,7 +70,7 @@
     var btn = scope.querySelector('[data-profile-logout]');
     if (!btn) return;
     btn.addEventListener('click', function () {
-      API.post('/api/auth/logout/').then(function () {
+      API.logout().then(function () {
         global.location.href = UI.P.login;
       }).catch(function () {
         global.location.href = UI.P.login;

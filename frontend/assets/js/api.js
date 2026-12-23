@@ -1,8 +1,24 @@
-/* 与 Django JSON API 通信的薄封装：cookie 认证 + CSRF + 统一错误。 */
+/* 与 Django JSON API 通信的薄封装：标签页 Token + CSRF + 统一错误。 */
 (function (global) {
   'use strict';
 
   var csrfReady = false;
+  var TAB_TOKEN_KEY = 'blog.authToken';
+  var TAB_USER_KEY = 'blog.authUser';
+
+  if (global.opener && global.sessionStorage) {
+    var copiedKeys = [];
+    for (var storageIndex = 0; storageIndex < global.sessionStorage.length; storageIndex += 1) {
+      var storageKey = global.sessionStorage.key(storageIndex);
+      if (storageKey && (storageKey === TAB_TOKEN_KEY || storageKey === TAB_USER_KEY
+          || storageKey === 'grant_session_v2'
+          || storageKey.indexOf('grant_token_v2:') === 0)) {
+        copiedKeys.push(storageKey);
+      }
+    }
+    copiedKeys.forEach(function (key) { global.sessionStorage.removeItem(key); });
+    global.opener = null;
+  }
 
   // 接口根地址：
   // 1) 页面由 Django 的 /app/ 托管 —— 同源，留空；
@@ -53,14 +69,53 @@
     return '';
   }
 
-  // 账单端本地会话/令牌：H5 与博客 Web 同源时，无站点会话 Cookie 则回退用 Token 调统一用户中心。
+  function getTabToken() {
+    return global.sessionStorage.getItem(TAB_TOKEN_KEY) || '';
+  }
+
+  function setTabSession(token, user) {
+    if (!token || !user || !user.id) throw new Error('登录响应缺少有效会话信息。');
+    global.sessionStorage.setItem(TAB_USER_KEY, JSON.stringify(user));
+    global.sessionStorage.setItem(TAB_TOKEN_KEY, token);
+  }
+
+  function clearTabSession() {
+    global.sessionStorage.removeItem(TAB_TOKEN_KEY);
+    global.sessionStorage.removeItem(TAB_USER_KEY);
+  }
+
+  function clearBillTabSession() {
+    var tokenKeys = [];
+    for (var storageIndex = 0; storageIndex < global.sessionStorage.length; storageIndex += 1) {
+      var key = global.sessionStorage.key(storageIndex);
+      if (key && key.indexOf('grant_token_v2:') === 0) tokenKeys.push(key);
+    }
+    tokenKeys.forEach(function (key) { global.sessionStorage.removeItem(key); });
+    global.sessionStorage.removeItem('grant_session_v2');
+  }
+
+  function logout() {
+    var usesBillSession = !getTabToken();
+    var token = usesBillSession ? getBillToken() : getTabToken();
+    return request('/api/auth/logout/', { method: 'POST', authToken: token }).then(function (data) {
+      if (usesBillSession) clearBillTabSession();
+      else clearTabSession();
+      return data;
+    }, function (error) {
+      if (usesBillSession) clearBillTabSession();
+      else clearTabSession();
+      throw error;
+    });
+  }
+
+  // 账单端 Token 只从当前标签页会话读取。
   function getBillToken() {
     try {
-      var raw = global.localStorage.getItem('grant_session_v2');
+      var raw = global.sessionStorage.getItem('grant_session_v2');
       if (!raw) return '';
       var session = JSON.parse(raw);
       if (session && session.id) {
-        return global.localStorage.getItem('grant_token_v2:' + session.id) || '';
+        return global.sessionStorage.getItem('grant_token_v2:' + session.id) || '';
       }
     } catch (e) {}
     return '';
@@ -81,9 +136,11 @@
     var init = {
       method: options.method || 'GET',
       credentials: 'include',
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', 'X-Auth-Scope': 'tab' },
       cache: 'no-store'
     };
+    var tabToken = options.authToken || getTabToken();
+    if (tabToken) init.headers.Authorization = 'Token ' + tabToken;
 
     if (options.body !== undefined) {
       init.headers['Content-Type'] = 'application/json; charset=UTF-8';
@@ -93,9 +150,9 @@
       var token = getCookie('csrftoken');
       if (token) init.headers['X-CSRFToken'] = token;
     }
-    // 统一用户中心 / 站点导航：账单 H5 令牌用户（无站点会话 Cookie）回退 Authorization 访问。
+    // 统一用户中心：没有博客标签页令牌时，可回退到本标签页的记账本令牌。
     var isMeEndpoint = path.indexOf('/api/me/') === 0 || path.indexOf('/api/v1/me/') === 0;
-    if (isMeEndpoint && !getCookie('sessionid')) {
+    if (isMeEndpoint && !tabToken) {
       var billToken = getBillToken();
       if (billToken) init.headers['Authorization'] = 'Token ' + billToken;
     }
@@ -148,6 +205,9 @@
     base: API_BASE,
     get: function (path) { return request(path); },
     post: function (path, body) { return request(path, { method: 'POST', body: body || {} }); },
+    logout: logout,
+    setTabSession: setTabSession,
+    clearTabSession: clearTabSession,
     request: request,
     ensureCsrf: ensureCsrf,
     captchaUrl: captchaUrl,

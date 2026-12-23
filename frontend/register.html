@@ -50,7 +50,14 @@
             <div class="field-wrap">
               <input class="field-input" type="password" name="password" id="id_password1"
                      placeholder="至少 8 位，需含字母和数字" autocomplete="new-password">
-              <button class="field-toggle" type="button" data-toggle-password data-target="id_password1">显示</button>
+              <button class="field-toggle" type="button" data-toggle-password data-target="id_password1"
+                      aria-label="显示密码" title="显示密码" aria-pressed="false">
+                <svg class="field-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path class="field-toggle__slash" d="m4 4 16 16"></path>
+                </svg>
+              </button>
             </div>
             <div class="strength" data-strength hidden>
               <div class="strength-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -63,7 +70,14 @@
             <div class="field-wrap">
               <input class="field-input" type="password" name="password2" id="id_password2"
                      placeholder="请再次输入密码" autocomplete="new-password">
-              <button class="field-toggle" type="button" data-toggle-password data-target="id_password2">显示</button>
+              <button class="field-toggle" type="button" data-toggle-password data-target="id_password2"
+                      aria-label="显示密码" title="显示密码" aria-pressed="false">
+                <svg class="field-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path class="field-toggle__slash" d="m4 4 16 16"></path>
+                </svg>
+              </button>
             </div>
           </div>
 

@@ -21,8 +21,6 @@ from .models import (Account, ApiToken, BackendSettings, CaptchaChallenge,
     EmailVerifyRecord, FinanceSnapshot, FrontendUser,
 )
 from . import wechat
-from django.contrib.auth import login as auth_login
-from home.site_auth import mark_site_login
 from home.captcha import (REGISTER_SESSION_KEY, clear_code, new_code,
     LOGIN_CHARSET, LOGIN_LENGTH, render as render_captcha,
 )
@@ -309,9 +307,7 @@ def register(request):
         token = create_api_token(user)
         sync_frontend_user(user)
 
-    # 浏览器站点会话：注册成功后同时签发前台登录态，分离站刷新 / 访问个人中心不掉线。
-    auth_login(request, user)
-    mark_site_login(request)
+    # 注册只签发账单端 Token；博客注册页会回登录页，不应覆盖已有站点会话。
     return JsonResponse(
         {"ok": True, "user": account_payload(user), "token": token},
         status=201,
@@ -390,6 +386,10 @@ def login(request):
         return json_error(captcha_msg)
     username = str(body.get("username") or body.get("phone") or "").strip()
     password = str(body.get("password") or "")
+    if "@" in username:
+        email_user = User.objects.filter(email__iexact=username).first()
+        if email_user is not None:
+            username = email_user.get_username()
     user = authenticate(request, username=username, password=password)
     if user is None:
         # 兼容旧账号：手机号曾作为用户名存储，按手机号回退查找。
@@ -410,10 +410,7 @@ def login(request):
 
     token = create_api_token(user)
     sync_frontend_user(user)
-    # 浏览器同源访问：登录成功同时签发前台站点会话，博客页面 / 个人中心不掉线；
-    # App / 小程序无 Cookie，不写会话，只使用返回的 Token。
-    auth_login(request, user)
-    mark_site_login(request)
+    # 账单端以 Token 维持登录，避免同源浏览器中的博客 sessionid 被覆盖。
     return JsonResponse({"ok": True, "user": account_payload(user), "token": token})
 
 
@@ -692,6 +689,8 @@ def _resolve_api_user(request):
     user = get_api_user(request)
     if user is not None:
         return user, "token"
+    if request.headers.get("X-Auth-Scope") == "tab":
+        return None, None
     session_user = getattr(request, "user", None)
     if session_user is not None and session_user.is_authenticated:
         # 站点会话需带 site_login 标记（与 home.site_user 口径一致），避免后台登录串号。

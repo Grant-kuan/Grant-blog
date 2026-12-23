@@ -268,7 +268,7 @@
   /* 邮箱必须是英文（ASCII）地址 */
   function emailMessage(value) {
     var email = (value || '').trim();
-    if (!email) return '请填写邮箱。';
+    if (!email) return '';
     if (/[^\x00-\x7F]/.test(email)) return '邮箱只能使用英文、数字和常见符号，不能包含中文。';
     if (!EMAIL_RE.test(email) || !ASCII_EMAIL_RE.test(email)) {
       return '邮箱格式不正确，例如 name@example.com。';
@@ -320,8 +320,11 @@
       if (!target) return;
       var showing = target.type === 'text';
       target.type = showing ? 'password' : 'text';
-      btn.textContent = showing ? '显示' : '隐藏';
-      btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      var visible = !showing;
+      btn.setAttribute('aria-label', visible ? '隐藏密码' : '显示密码');
+      btn.setAttribute('title', visible ? '隐藏密码' : '显示密码');
+      btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+      btn.classList.toggle('is-visible', visible);
       target.focus();
     });
   });
@@ -330,7 +333,7 @@
   var captchaInput = $('#id_captcha');
   var captchaImg = $('#captchaImg');
   var captchaMode = (captchaInput && captchaInput.getAttribute('data-captcha-mode')) || 'digits';
-  var captchaLength = (captchaInput && parseInt(captchaInput.getAttribute('maxlength'), 10)) || 4;
+  var captchaLength = (captchaInput && parseInt(captchaInput.getAttribute('maxlength'), 10)) || 6;
 
   function refreshCaptcha() {
     if (!captchaImg) return;
@@ -430,7 +433,7 @@
     if (captchaInput) {
       bindLive(captchaInput, function (value) {
         if (!value) return '请输入数字验证码。';
-        if (!/^\d{4}$/.test(value)) return '验证码为 4 位数字。';
+        if (!/^\d{6}$/.test(value)) return '验证码为 6 位数字。';
         return '';
       });
     }
@@ -450,8 +453,8 @@
         if (!captchaValue) {
           setError(captchaInput, '请输入数字验证码。');
           messages.push(captchaInput);
-        } else if (!/^\d{4}$/.test(captchaValue)) {
-          setError(captchaInput, '验证码为 4 位数字。');
+        } else if (!/^\d{6}$/.test(captchaValue)) {
+          setError(captchaInput, '验证码为 6 位数字。');
           messages.push(captchaInput);
         }
       }
@@ -585,16 +588,10 @@
       return '';
     });
 
-    bindLive(emailCodeInput, function (value) {
-      if (!value) return '请输入邮箱验证码。';
-      if (!/^\d{6}$/.test(value)) return '验证码为 6 位数字。';
-      return '';
-    });
-
     if (captchaInput) {
       bindLive(captchaInput, function (value) {
         if (!value) return '请输入字母+数字验证码。';
-        if (!/^[A-Za-z0-9]{4}$/.test(value)) return '验证码为 4 位字母或数字。';
+        if (!/^[A-Za-z0-9]{6}$/.test(value)) return '验证码为 6 位字母或数字。';
         return '';
       });
     }
@@ -615,14 +612,9 @@
         [regEmail, function (value) {
           return emailMessage(value);
         }],
-        [emailCodeInput, function (value) {
-          if (!value) return '请输入邮箱验证码。';
-          if (!/^\d{6}$/.test(value)) return '验证码为 6 位数字。';
-          return '';
-        }],
         [captchaInput, function (value) {
           if (!value) return '请输入字母+数字验证码。';
-          if (!/^[A-Za-z0-9]{4}$/.test(value)) return '验证码为 4 位字母或数字。';
+          if (!/^[A-Za-z0-9]{6}$/.test(value)) return '验证码为 6 位字母或数字。';
           return '';
         }],
         [regPwd1, function (value) {
@@ -776,6 +768,7 @@
     }
 
     bindLive(resetEmail, function (value) {
+      if (!value || !value.trim()) return '请填写注册邮箱。';
       return emailMessage(value);
     });
 
@@ -801,7 +794,7 @@
     if (captchaInput) {
       bindLive(captchaInput, function (value) {
         if (!value) return '请输入字母+数字验证码。';
-        if (!/^[A-Za-z0-9]{4}$/.test(value)) return '验证码为 4 位字母或数字。';
+        if (!/^[A-Za-z0-9]{6}$/.test(value)) return '验证码为 6 位字母或数字。';
         return '';
       });
     }
@@ -815,6 +808,7 @@
     resetForm.addEventListener('submit', function (event) {
       var checks = [
         [resetEmail, function (value) {
+          if (!value || !value.trim()) return '请填写注册邮箱。';
           return emailMessage(value);
         }],
         [resetCode, function (value) {
@@ -835,7 +829,7 @@
         }],
         [captchaInput, function (value) {
           if (!value) return '请输入字母+数字验证码。';
-          if (!/^[A-Za-z0-9]{4}$/.test(value)) return '验证码为 4 位字母或数字。';
+          if (!/^[A-Za-z0-9]{6}$/.test(value)) return '验证码为 6 位字母或数字。';
           return '';
         }]
       ];

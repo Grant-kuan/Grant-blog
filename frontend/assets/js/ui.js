@@ -121,7 +121,7 @@
       var btn = box.querySelector('[data-logout]');
       btn.addEventListener('click', function () {
         btn.disabled = true;
-        global.API.post('/api/auth/logout/').then(function () {
+        global.API.logout().then(function () {
           global.location.href = P.login;
         }).catch(function () {
           btn.disabled = false;
