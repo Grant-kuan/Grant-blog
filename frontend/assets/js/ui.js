@@ -15,7 +15,8 @@
     register: PAGE_BASE + 'register.html',
     reset: PAGE_BASE + 'password-reset.html',
     profile: PAGE_BASE + 'profile.html',
-    password: PAGE_BASE + 'password-change.html'
+    password: PAGE_BASE + 'password-change.html',
+    bill: '/bill/'
   };
 
   function esc(value) {
@@ -27,15 +28,6 @@
   function navLink(key, label) {
     var active = document.body.dataset.nav === key ? ' is-active' : '';
     return '<a href="' + P[key] + '" class="nav-link' + active + '">' + label + '</a>';
-  }
-
-  // 互通入口：仅本机调试（localhost / 127.0.0.1）显示，线上域名自动隐藏
-  function crossLink() {
-    var host = global.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1') {
-      return '<a href="http://127.0.0.1:8012/" class="nav-link">home_blog</a>';
-    }
-    return '';
   }
 
   function renderHeader() {
@@ -51,7 +43,7 @@
           '<div class="nav-panel" id="navPanel">' +
             '<nav class="main-nav" aria-label="主导航">' +
               navLink('index', '首页') + navLink('gallery', '图片') + navLink('about', '简介') +
-              navLink('news', '新闻') + navLink('culture', '文化') + crossLink() +
+              navLink('news', '新闻') + navLink('culture', '文化') + navLink('bill', '备忘录') +
             '</nav>' +
             '<div class="header-tools">' +
               '<form class="header-search" action="' + P.search + '" method="get" role="search">' +
@@ -97,6 +89,7 @@
             '<li><a href="' + P.about + '">简介</a></li>' +
             '<li><a href="' + P.news + '">新闻</a></li>' +
             '<li><a href="' + P.culture + '">文化</a></li>' +
+            '<li><a href="' + P.bill + '">备忘录</a></li>' +
           '</ul></div>' +
           '<div class="footer-col"><h3>热门标签</h3>' +
             '<div class="tag-cloud tag-cloud--footer">' + tags + '</div>' +

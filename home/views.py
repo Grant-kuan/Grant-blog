@@ -194,9 +194,15 @@ def captcha_image(request, kind='login'):
 
 
 def register_view(request):
-    """注册页：先校验邮箱验证码，通过后创建账号并自动登录。"""
+    """注册入口统一跳转到分离站静态注册页（/app/register.html）。
+
+    博客 Web / H5 / App 三端共用这一个 Web 注册页；本站模板表单保留为兜底，
+    不再作为对外注册入口。登录页维持不变。
+    """
     if is_site_authed(request):
         return redirect('home:index')
+    if request.method != 'POST':
+        return redirect('/app/register.html')
 
     if request.method == 'POST':
         form = RegisterForm(request, request.POST)

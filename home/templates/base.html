@@ -34,9 +34,7 @@
           <a href="{% url 'home:about' %}" class="nav-link {% if nav == 'about' %}is-active{% endif %}">简介</a>
           <a href="{% url 'home:news' %}" class="nav-link {% if nav == 'news' %}is-active{% endif %}">新闻</a>
           <a href="{% url 'home:culture' %}" class="nav-link {% if nav == 'culture' %}is-active{% endif %}">文化</a>
-          {% if debug %}
-          <a href="http://127.0.0.1:8012/" class="nav-link">朱朱.博客</a>
-          {% endif %}
+          <a href="/bill/" class="nav-link">备忘录</a>
         </nav>
 
         <div class="header-tools">

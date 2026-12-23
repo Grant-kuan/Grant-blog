@@ -1,4 +1,4 @@
-"""图形验证码：登录用 4 位数字，注册用 4 位字母+数字，渲染成 PNG。
+"""图形验证码：登录用 6 位数字，注册/重置用 6 位字母+数字，渲染成 PNG。
 
 验证码存在 session 里（登录 login_captcha、注册 register_captcha），
 表单校验通过后立即作废，避免同一张图被反复使用。
@@ -9,9 +9,9 @@ import secrets
 
 from PIL import Image, ImageDraw, ImageFont
 
-LOGIN_LENGTH = 4
+LOGIN_LENGTH = 6
 LOGIN_CHARSET = '0123456789'
-REGISTER_LENGTH = 4
+REGISTER_LENGTH = 6
 # 去掉容易看错的 I、O、0、1，降低“输对了却被判错”的概率
 REGISTER_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -98,8 +98,11 @@ def _load_font(size):
 
 def render(code, width=IMG_WIDTH, height=IMG_HEIGHT):
     """把验证码渲染成 PNG 字节流。"""
-    # 字母比数字宽，字号小一点，避免相邻字符挤在一起
-    font = _load_font(26 if any(ch.isalpha() for ch in code) else 30)
+    # 字母比数字宽；位数越多字号越小，避免相邻字符挤在一起
+    if any(ch.isalpha() for ch in code):
+        font = _load_font(24 if len(code) > 4 else 26)
+    else:
+        font = _load_font(24 if len(code) > 4 else 30)
     image = Image.new('RGB', (width, height), _BG)
     draw = ImageDraw.Draw(image)
 

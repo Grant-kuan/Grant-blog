@@ -53,6 +53,19 @@
     return '';
   }
 
+  // 账单端本地会话/令牌：H5 与博客 Web 同源时，无站点会话 Cookie 则回退用 Token 调统一用户中心。
+  function getBillToken() {
+    try {
+      var raw = global.localStorage.getItem('grant_session_v2');
+      if (!raw) return '';
+      var session = JSON.parse(raw);
+      if (session && session.id) {
+        return global.localStorage.getItem('grant_token_v2:' + session.id) || '';
+      }
+    } catch (e) {}
+    return '';
+  }
+
   function ApiError(message, status, errors, data) {
     this.name = 'ApiError';
     this.message = message;
@@ -80,6 +93,12 @@
       var token = getCookie('csrftoken');
       if (token) init.headers['X-CSRFToken'] = token;
     }
+    // 统一用户中心 / 站点导航：账单 H5 令牌用户（无站点会话 Cookie）回退 Authorization 访问。
+    var isMeEndpoint = path.indexOf('/api/me/') === 0 || path.indexOf('/api/v1/me/') === 0;
+    if (isMeEndpoint && !getCookie('sessionid')) {
+      var billToken = getBillToken();
+      if (billToken) init.headers['Authorization'] = 'Token ' + billToken;
+    }
 
     return fetch(API_BASE + path, init).then(function (response) {
       var type = response.headers.get('content-type') || '';
@@ -91,8 +110,13 @@
       }
       return response.json().then(function (data) {
         if (!response.ok || data.ok === false) {
-          throw new ApiError(data.message || '请求没有成功', response.status,
-            data.errors, data);
+          // 后端错误体有两种约定：站点接口用 message/errors，v1 账单接口用 detail。
+          // 这里按 message → detail → errors 兜底，避免真实原因被通用提示遮蔽。
+          var detail = data.detail;
+          if (Array.isArray(detail)) detail = detail.join('；');
+          else if (detail && typeof detail === 'object') detail = JSON.stringify(detail);
+          throw new ApiError(data.message || detail || '请求没有成功', response.status,
+            data.errors || data.field_errors, data);
         }
         return data;
       });

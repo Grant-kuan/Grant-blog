@@ -1,0 +1,65 @@
+# ---- Python 缓存 / 打包 ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# ---- 虚拟环境 ----
+.venv/
+venv/
+env/
+ENV/
+node_modules/
+
+# ---- 记账本（ledger）为独立嵌套 git 仓库，源码与 H5 产物 ledger_assets 均独立维护部署，不纳入本仓库 ----
+ledger/
+ledger_assets/
+
+# ---- Django 本地数据库 / 日志 / 备份 ----
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+*.sqlite3.bak-*
+*.log
+*.bak
+*.backup
+
+# ---- 用户上传媒体（产物不纳入版本库，服务器独立留存与备份）----
+media/
+static/media/
+mall/media/
+static/video/
+*.mp4
+*.heic
+
+# ---- 环境变量 / 密钥（.env.example 模板除外）----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# ---- IDE / 编辑器 ----
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# ---- 系统 / 临时文件 ----
+.DS_Store
+Thumbs.db
+*.tmp
+
+# ---- 数据库备份 / 开发日志（不入库）----
+backup_*.sql
+*.sql.bak
+dev_out.log
+dev_err.log
+

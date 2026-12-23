@@ -436,48 +436,11 @@
 
   /* ---------------------------------------------------------- 个人中心 */
   function renderProfile(site) {
-    setRoot(UI.loading());
-    API.get('/api/me/').then(function (data) {
-      if (!data.authenticated) {
-        global.location.href = UI.P.login;
-        return;
-      }
-      var user = data.user;
-      var rows = data.my_articles.map(function (item) {
-        return '<article class="post-row post-row--plain"><div class="row-body">' +
-          '<div class="row-top">' + UI.chip(item.category) +
-            '<span class="row-date">' + UI.esc(item.date) + '</span></div>' +
-          '<h2 class="row-title"><a href="' + UI.esc(item.url) + '">' + UI.esc(item.title) + '</a></h2>' +
-          '<div class="meta meta--card"><span>' + item.views + ' 次阅读</span>' +
-            '<span>' + item.read_minutes + ' 分钟</span></div></div></article>';
-      }).join('') || UI.empty('你还没有写过文章', '到后台 /admin/ 发布第一篇。');
-
-      setRoot(UI.layout(UI.sidebarLeft(site.categories, site.tags, ''),
-        '<section class="profile-card"><div class="profile-avatar" aria-hidden="true">' +
-          UI.esc((user.username || '?').slice(0, 1)) + '</div>' +
-          '<div class="profile-info"><h1>' + UI.esc(user.username) + '</h1>' +
-            '<p class="profile-meta"><span>' + UI.esc(user.email || '未填写邮箱') + '</span>' +
-              '<span>加入于 ' + UI.esc(user.date_joined) + '</span></p>' +
-            '<div class="profile-actions"><a class="btn btn-ghost" href="' + UI.P.index + '">回到首页</a>' +
-              '<a class="btn btn-ghost" href="' + UI.P.password + '">修改密码</a>' +
-              '<button class="btn btn-primary" type="button" data-profile-logout>退出登录</button></div>' +
-          '</div></section>' +
-        '<section class="section"><header class="section-head"><div class="section-title">' +
-          '<span class="eyebrow">MY POSTS</span><h2>我的文章</h2></div></header>' +
-          '<div class="list-rows">' + rows + '</div></section>',
-        UI.sidebarRight(site.hot_articles, site.stats)));
-
-      var logout = document.querySelector('[data-profile-logout]');
-      if (logout) {
-        logout.addEventListener('click', function () {
-          API.post('/api/auth/logout/').then(function () {
-            global.location.href = UI.P.login;
-          });
-        });
-      }
-    }).catch(function (error) {
-      setRoot(UI.failure(error));
-    });
+    if (global.ProfileCenter) {
+      global.ProfileCenter.render(root(), site);
+    } else {
+      setRoot(UI.failure('个人中心脚本未加载，请刷新重试。'));
+    }
   }
 
   /* ---------------------------------------------------------- 启动 */

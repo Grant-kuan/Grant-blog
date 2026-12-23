@@ -31,22 +31,9 @@
 
       <div class="field">
         <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
-        <div class="email-row">
-          {{ form.email }}
-          <button class="code-btn" type="button" id="sendEmailCode"
-                  data-send-url="{% url 'home:register_code' %}"
-                  data-cooldown="60">获取验证码</button>
-        </div>
-        <p class="field-hint">仅支持英文/半角字符，例如 name@example.com</p>
-        <p class="field-hint field-hint--status" id="emailCodeStatus" role="status" hidden></p>
+        {{ form.email }}
+        <p class="field-hint">留空即可注册；填写后仅用于找回/重置密码，需为英文半角地址</p>
         {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
-      </div>
-
-      <div class="field">
-        <label for="{{ form.email_code.id_for_label }}">{{ form.email_code.label }}</label>
-        {{ form.email_code }}
-        <p class="field-hint">6 位数字，10 分钟内有效</p>
-        {% for error in form.email_code.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
       </div>
 
       <div class="field field--captcha">
@@ -61,7 +48,7 @@
           </button>
           <button class="captcha-refresh" type="button" data-captcha-refresh>换一张</button>
         </div>
-        <p class="field-hint">4 位字母或数字，不区分大小写，看不清可点图片或「换一张」</p>
+        <p class="field-hint">6 位字母或数字，不区分大小写，看不清可点图片或「换一张」</p>
         {% for error in form.captcha.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
       </div>
 
@@ -112,8 +99,8 @@
     <ul class="auth-points">
       <li>注册即开通个人主页</li>
       <li>密码至少 8 位，需含字母和数字</li>
-      <li>邮箱需为英文地址，注册前发送 6 位数字验证码</li>
-      <li>还需填写 4 位字母+数字验证码，防机器注册</li>
+      <li>邮箱选填，仅用于找回/重置密码</li>
+      <li>还需填写 6 位字母+数字验证码，防机器注册</li>
     </ul>
   </aside>
 </div>

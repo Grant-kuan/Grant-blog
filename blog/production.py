@@ -15,7 +15,7 @@ DEBUG = False
 
 # 线上必须提供独立密钥，可用以下命令生成：
 #   python -c "import secrets; print(secrets.token_urlsafe(50))"
-SECRET_KEY = os.environ.get('SECRET_KEY', '').strip()
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', os.environ.get('SECRET_KEY', '')).strip()
 if not SECRET_KEY:
     raise RuntimeError('生产环境必须设置环境变量 SECRET_KEY（可用 secrets.token_urlsafe(50) 生成）')
 

@@ -8,6 +8,46 @@
     return (global.UI && global.UI.P && global.UI.P[name]) || ('/app/' + name + '.html');
   }
 
+  // 注册回跳来源：由 H5 / App 跳转统一 Web 注册页时携带 ?from=ledger|app，
+  // 注册成功后把后端 Token / 用户信息回写到账单端会话，再跳回对应页面。
+  function registerSource() {
+    var from = '';
+    try { from = new URLSearchParams(global.location.search).get('from') || ''; } catch (e) { from = ''; }
+    return ['ledger', 'app'].indexOf(from) >= 0 ? from : '';
+  }
+
+  // 账单端会话键（与记账本 src/utils/auth.js 保持一致）：会话 JSON + 按用户存 Token。
+  function persistLedgerSession(user, token) {
+    if (!user || !user.id) return;
+    try {
+      global.localStorage.setItem('grant_session_v2', JSON.stringify(user));
+      if (token) global.localStorage.setItem('grant_token_v2:' + user.id, token);
+    } catch (e) { /* 存储不可用不阻断注册流程 */ }
+  }
+
+  function ledgerReturnUrl(source, user, token) {
+    var params = [
+      'backendToken=' + encodeURIComponent(token || ''),
+      'backendUserId=' + encodeURIComponent(user.id || ''),
+      'backendUsername=' + encodeURIComponent(user.username || ''),
+      'backendPhone=' + encodeURIComponent(user.phone || '')
+    ];
+    var query = params.join('&');
+    // App 端无浏览器会话，注册成功后回开账单 H5（带后端会话参数），由其拉起进入。
+    return '/bill/#/pages/auth/auth?' + query;
+  }
+
+  function afterRegisterSuccess(data) {
+    var source = registerSource();
+    if (source && data && data.user && data.token) {
+      persistLedgerSession(data.user, data.token);
+      global.location.href = ledgerReturnUrl(source, data.user, data.token);
+      return;
+    }
+    var target = data.redirect || page('index');
+    global.location.href = target;
+  }
+
   function fieldOf(input) { return input ? input.closest('.field') : null; }
 
   function clearErrors(form) {
@@ -66,7 +106,7 @@
   }
 
   function emailMessage(value) {
-    if (!value) return '请输入邮箱。';
+    if (!value) return '';
     if (/[^\x00-\x7F]/.test(value)) return '邮箱不能包含中文或全角字符，请使用英文地址。';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return '邮箱格式不正确，例如 name@example.com。';
     return '';
@@ -131,10 +171,10 @@
       input.addEventListener('input', function () {
         var value = input.value;
         if (kind === 'login') {
-          var digits = value.replace(/\D/g, '').slice(0, 4);
+          var digits = value.replace(/\D/g, '').slice(0, 6);
           if (digits !== value) input.value = digits;
         } else {
-          var code = value.replace(/[^A-Za-z0-9]/g, '').slice(0, 4).toUpperCase();
+          var code = value.replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase();
           if (code !== value) input.value = code;
         }
         clearError(input);
@@ -254,6 +294,11 @@
       API.ensureCsrf().then(function () {
         return API.post(url, payload);
       }).then(function (data) {
+        // 注册页：按来源跨端建会话后回跳；其余登录/重置沿用 redirect。
+        if (document.body.dataset.page === 'register') {
+          afterRegisterSuccess(data);
+          return;
+        }
         var target = data.redirect || redirectFallback;
         if (target) {
           global.location.href = target;
@@ -283,7 +328,7 @@
     });
     bindLive(form.querySelector('#id_captcha'), function (value) {
       if (!value) return '请输入数字验证码。';
-      if (!/^\d{4}$/.test(value)) return '验证码为 4 位数字。';
+      if (!/^\d{6}$/.test(value)) return '验证码为 6 位数字。';
       return '';
     });
     submitAuth(form, '/api/auth/login/', page('index'));
@@ -294,18 +339,19 @@
     if (!form) return;
     togglePassword();
     bindCaptcha('register');
-    bindEmailCode(form);
     bindStrength(form.querySelector('#id_password1'), form.querySelector('[data-strength]'));
+    // 统一注册入口：提交到账单后端接口（返回 user + token），便于 H5 / App 跨端建会话；
+    // 站点会话在注册成功后由后端按同一账号签发。
+    var registerUrl = '/api/v1/auth/register/';
 
     bindLive(form.querySelector('#id_username'), function (value) {
       if (!value) return '请输入用户名。';
       if (value.length < 3 || value.length > 20) return '用户名需 3–20 位。';
       return '';
     });
-    bindLive(form.querySelector('#id_email'), emailMessage);
-    bindLive(form.querySelector('#id_email_code'), function (value) {
-      if (!value) return '请输入邮箱验证码。';
-      if (!/^\d{6}$/.test(value)) return '邮箱验证码为 6 位数字。';
+    bindLive(form.querySelector('#id_captcha'), function (value) {
+      if (!value) return '请输入字母+数字验证码。';
+      if (!/^[A-Za-z0-9]{6}$/.test(value)) return '验证码为 6 位字母或数字。';
       return '';
     });
     bindLive(form.querySelector('#id_password1'), passwordMessage);
@@ -313,11 +359,6 @@
       if (!value) return '请再次输入密码。';
       var first = form.querySelector('#id_password1');
       if (first && value !== first.value) return '两次输入的密码不一致。';
-      return '';
-    });
-    bindLive(form.querySelector('#id_captcha'), function (value) {
-      if (!value) return '请输入字母+数字验证码。';
-      if (!/^[A-Za-z0-9]{4}$/.test(value)) return '验证码为 4 位字母或数字。';
       return '';
     });
 
@@ -336,7 +377,7 @@
         return;
       }
     });
-    submitAuth(form, '/api/auth/register/', page('index'));
+    submitAuth(form, registerUrl, page('index'));
   }
 
   function bindReset() {
@@ -362,7 +403,7 @@
     });
     bindLive(form.querySelector('#id_captcha'), function (value) {
       if (!value) return '请输入字母+数字验证码。';
-      if (!/^[A-Za-z0-9]{4}$/.test(value)) return '验证码为 4 位字母或数字。';
+      if (!/^[A-Za-z0-9]{6}$/.test(value)) return '验证码为 6 位字母或数字。';
       return '';
     });
     submitAuth(form, '/api/auth/password-reset/', page('login'));

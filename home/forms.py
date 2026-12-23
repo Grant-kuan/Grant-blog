@@ -165,10 +165,11 @@ class RegisterForm(forms.Form):
         }),
     )
     email = forms.EmailField(
-        label='邮箱',
+        label='邮箱（选填，用于找回/重置密码）',
+        required=False,
         widget=forms.EmailInput(attrs={
             'class': 'field-input',
-            'placeholder': 'name@example.com',
+            'placeholder': 'name@example.com（选填）',
             'autocomplete': 'email',
             'inputmode': 'email',
             'autocapitalize': 'off',
@@ -177,17 +178,17 @@ class RegisterForm(forms.Form):
     )
     email_code = forms.CharField(
         label='邮箱验证码',
+        required=False,
         max_length=EMAIL_CODE_LENGTH,
         widget=forms.TextInput(attrs={
             'class': 'field-input field-input--code',
-            'placeholder': '请输入 %d 位数字' % EMAIL_CODE_LENGTH,
+            'placeholder': '选填邮箱后填写 %d 位数字' % EMAIL_CODE_LENGTH,
             'inputmode': 'numeric',
             'pattern': '[/]*',
             'autocomplete': 'one-time-code',
             'maxlength': str(EMAIL_CODE_LENGTH),
             'id': 'id_email_code',
         }),
-        error_messages={'required': '请输入邮箱验证码。'},
     )
     captcha = forms.CharField(
         label='字母+数字验证码',
@@ -230,7 +231,10 @@ class RegisterForm(forms.Form):
         return value
 
     def clean_email(self):
-        value = _check_ascii_email(self.cleaned_data['email'])
+        value = (self.cleaned_data.get('email') or '').strip()
+        if not value:
+            return ''
+        value = _check_ascii_email(value)
         if User.objects.filter(email__iexact=value).exists():
             raise forms.ValidationError('该邮箱已注册，可以直接登录。')
         return value
@@ -241,11 +245,11 @@ class RegisterForm(forms.Form):
 
     def clean_email_code(self):
         value = (self.cleaned_data.get('email_code') or '').strip()
-        email = self.cleaned_data.get('email')
+        email = (self.cleaned_data.get('email') or '').strip()
         if not email:
-            raise forms.ValidationError('请先填写正确的邮箱，再获取验证码。')
+            return ''
         if not value:
-            raise forms.ValidationError('请输入邮箱验证码。')
+            raise forms.ValidationError('填写了邮箱后，请输入邮箱验证码，或留空邮箱。')
         if not self.request:
             raise forms.ValidationError('验证码校验失败，请刷新页面后重试。')
         ok, message = verify_email_code(self.request, email, value)
@@ -267,7 +271,7 @@ class RegisterForm(forms.Form):
     def save(self):
         user = User.objects.create_user(
             username=self.cleaned_data['username'],
-            email=self.cleaned_data['email'],
+            email=self.cleaned_data.get('email') or '',
             password=self.cleaned_data['password1'],
         )
         return user
